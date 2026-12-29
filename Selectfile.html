@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summarizer | StudyBrief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-light: #eff6ff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --bg: #ffffff;
+      --bg-soft: #f9fafb;
+      --border: #e5e7eb;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --green: #16a34a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background: var(--bg-soft);
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .logo { font-weight: 800; font-size: 1.3rem; color: var(--blue); }
+
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-weight: 500; color: var(--muted); padding: 6px 0; }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Page */
+    main { padding: 36px 0 72px; }
+
+    .page-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 4px; }
+    .page-sub { color: var(--muted); margin-bottom: 24px; }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      padding: 10px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--bg);
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Upload area */
+    .dropzone {
+      border: 2px dashed #bfdbfe;
+      background: var(--blue-light);
+      border-radius: 14px;
+      padding: 44px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--blue);
+      background: #dbeafe;
+    }
+
+    .dropzone:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+    .drop-icon { font-size: 2.4rem; line-height: 1; margin-bottom: 10px; }
+    .drop-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+    .drop-title span { color: var(--blue); }
+    .drop-hint { color: var(--muted); font-size: 0.9rem; }
+
+    /* Selected file */
+    .file-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .file-box.show { display: flex; }
+
+    .file-info { min-width: 0; }
+
+    .file-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta { color: var(--muted); font-size: 0.85rem; }
+
+    .file-remove {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .file-remove:hover { color: var(--red); border-color: var(--red); }
+
+    /* Paste box */
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    textarea:focus, .title-input:focus {
+      outline: 2px solid var(--blue);
+      border-color: transparent;
+    }
+
+    .char-count { text-align: right; color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+    /* Error */
+    .error {
+      display: none;
+      background: var(--red-light);
+      color: var(--red);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      margin-top: 14px;
+    }
+
+    .error.show { display: block; }
+
+    /* Length options */
+    .label { font-weight: 700; margin-bottom: 10px; display: block; }
+
+    .lengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .length input { position: absolute; opacity: 0; pointer-events: none; }
+
+    .length label {
+      display: block;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .length label small {
+      display: block;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .length input:checked + label {
+      border-color: var(--blue);
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+
+    .length input:focus-visible + label { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+    .length { position: relative; }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      border: 2px solid var(--blue);
+      background: var(--blue);
+      color: #fff;
+      transition: background 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn:disabled { background: #93c5fd; border-color: #93c5fd; cursor: not-allowed; }
+
+    .btn-outline { background: #fff; color: var(--blue); }
+    .btn-outline:hover:not(:disabled) { background: var(--blue-light); border-color: var(--blue); }
+
+    .btn-block { width: 100%; }
+
+    /* Loading */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+    }
+
+    .loading.show { display: block; }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #dbeafe;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result */
+    .result { display: none; }
+    .result.show { display: block; }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .result-head h2 { font-size: 1.3rem; }
+
+    .summary-body { line-height: 1.7; }
+    .summary-body h3 { font-size: 1.1rem; margin: 18px 0 6px; }
+    .summary-body h3:first-child { margin-top: 0; }
+    .summary-body ul { padding-left: 22px; }
+    .summary-body li { margin-bottom: 4px; }
+
+    .title-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .result-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .result-actions .btn { flex: 1; padding: 12px; }
+
+    .saved-msg { display: none; color: var(--green); font-weight: 600; margin-top: 12px; }
+    .saved-msg.show { display: block; }
+    .saved-msg a { text-decoration: underline; }
+
+    /* Mobile */
+    @media (max-width: 720px) {
+      .menu-btn { display: block; }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        flex-direction: column;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-links.open { display: flex; }
+      .nav-links a { display: block; padding: 14px 20px; }
+
+      main { padding-top: 24px; }
+      .page-title { font-size: 1.5rem; }
+      .card { padding: 18px; }
+      .dropzone { padding: 36px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav">
+      <a href="index.html" class="logo">StudyBrief</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+
+<ul class="nav-links" id="navLinks">
+
+    <li>
+        <a href="Summarize.html" class="active">Home</a>
+    </li>
+
+    <li>
+        <a href="Selectfile.html">Summarizer</a>
+    </li>
+
+    <li><a href="mynotes.html">My Notes</a></li>
+
+</ul>
+  </header>                                                  
+
+  <main>
+    <div class="container">
+      <h1 class="page-title">Summarizer</h1>
+      <p class="page-sub">Add your notes, pick a length, and get a clear summary.</p>
+
+      <!-- Input card -->
+      <section class="card" id="inputCard">
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tabUpload" role="tab" type="button">Upload File</button>
+          <button class="tab" id="tabPaste" role="tab" type="button">Paste Text</button>
+        </div>
+
+        <!-- Upload panel -->
+        <div class="panel active" id="panelUpload">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button"
+               aria-label="Choose a file to upload">
+            <div class="drop-icon">&#128196;</div>
+            <p class="drop-title">Tap to choose a file or <span>Browse Files</span></p>
+            <p class="drop-hint">PDF, DOCX or TXT. Up to 10 MB.</p>
+          </div>
+
+          <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
+
+          <div class="file-box" id="fileBox">
+            <div class="file-info">
+              <div class="file-name" id="fileName"></div>
+              <div class="file-meta" id="fileMeta"></div>
+            </div>
+            <button class="file-remove" id="fileRemove" type="button">Remove</button>
+          </div>
+        </div>
+
+        <!-- Paste panel -->
+        <div class="panel" id="panelPaste">
+          <textarea id="pasteBox" placeholder="Paste your notes here..."></textarea>
+          <div class="char-count" id="charCount">0 characters</div>
+        </div>
+
+        <div class="error" id="errorBox" role="alert"></div>
+      </section>
+
+      <!-- Settings card -->
+      <section class="card">
+        <span class="label">Summary length</span>
+        <div class="lengths">
+          <div class="length">
+            <input type="radio" name="length" id="lenShort" value="short">
+            <label for="lenShort">Short<small>Key points only</small></label>
+          </div>
+          <div class="length">
+            <input type="radio" name="length" id="lenMedium" value="medium" checked>
+            <label for="lenMedium">Medium<small>With explanation</small></label>
+          </div>
+          <div class="length">
+            <input type="radio" name="length" id="lenDetailed" value="detailed">
+            <label for="lenDetailed">Detailed<small>More information</small></label>
+          </div>
+        </div>
+      </section>
+
+      <button class="btn btn-block" id="generateBtn" type="button" disabled>Generate Summary</button>
+
+      <!-- Loading -->
+      <section class="card loading" id="loading" style="margin-top:20px;">
+        <div class="spinner"></div>
+        <p id="loadingText">Analyzing your notes...</p>
+      </section>
+
+      <!-- Result -->
+      <section class="card result" id="result" style="margin-top:20px;">
+        <div class="result-head">
+          <h2>Your summary</h2>
+        </div>
+
+        <input class="title-input" id="noteTitle" type="text" placeholder="Give this note a title" maxlength="100">
+
+        <div class="summary-body" id="summaryBody"></div>
+
+        <div class="result-actions">
+          <button class="btn btn-outline" id="copyBtn" type="button">Copy</button>
+          <button class="btn" id="saveBtn" type="button">Save to My Notes</button>
+        </div>
+
+        <p class="saved-msg" id="savedMsg">Saved. <a href="mynotes.html">Open My Notes</a></p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Settings
+    var MAX_SIZE_MB = 10;
+    var ALLOWED = ['pdf', 'docx', 'txt'];
+
+    // Set to false once your Flask backend has /api/summarize and /api/notes.
+    var DEMO_MODE = true;
+
+    // Elements
+    var menuBtn = document.getElementById('menuBtn');
+    var navLinks = document.getElementById('navLinks');
+    var tabUpload = document.getElementById('tabUpload');
+    var tabPaste = document.getElementById('tabPaste');
+    var panelUpload = document.getElementById('panelUpload');
+    var panelPaste = document.getElementById('panelPaste');
+    var dropzone = document.getElementById('dropzone');
+    var fileInput = document.getElementById('fileInput');
+    var fileBox = document.getElementById('fileBox');
+    var fileName = document.getElementById('fileName');
+    var fileMeta = document.getElementById('fileMeta');
+    var fileRemove = document.getElementById('fileRemove');
+    var pasteBox = document.getElementById('pasteBox');
+    var charCount = document.getElementById('charCount');
+    var errorBox = document.getElementById('errorBox');
+    var generateBtn = document.getElementById('generateBtn');
+    var loading = document.getElementById('loading');
+    var result = document.getElementById('result');
+    var summaryBody = document.getElementById('summaryBody');
+    var noteTitle = document.getElementById('noteTitle');
+    var copyBtn = document.getElementById('copyBtn');
+    var saveBtn = document.getElementById('saveBtn');
+    var savedMsg = document.getElementById('savedMsg');
+
+    var mode = 'upload';
+    var selectedFile = null;
+    var lastSummaryText = '';
+
+    // Mobile menu
+    menuBtn.addEventListener('click', function () {
+      navLinks.classList.toggle('open');
+    });
+
+    // Tabs
+    function setMode(newMode) {
+      mode = newMode;
+      var isUpload = mode === 'upload';
+      tabUpload.classList.toggle('active', isUpload);
+      tabPaste.classList.toggle('active', !isUpload);
+      panelUpload.classList.toggle('active', isUpload);
+      panelPaste.classList.toggle('active', !isUpload);
+      hideError();
+      updateGenerateState();
+      if (!isUpload) pasteBox.focus();
+    }
+
+    tabUpload.addEventListener('click', function () { setMode('upload'); });
+    tabPaste.addEventListener('click', function () { setMode('paste'); });
+
+    // Open the right tab from the home page link (?mode=upload or ?mode=paste).
+    // The file picker is NOT opened automatically. Browsers block that, and
+    // the student should see the page first.
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'paste') setMode('paste');
+
+    // File picking
+    dropzone.addEventListener('click', function () { fileInput.click(); });
+
+    dropzone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files.length) handleFile(fileInput.files[0]);
+    });
+
+    dropzone.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      dropzone.classList.add('drag');
+    });
+
+    dropzone.addEventListener('dragleave', function () {
+      dropzone.classList.remove('drag');
+    });
+
+    dropzone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      dropzone.classList.remove('drag');
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFile(file) {
+      hideError();
+
+      var ext = file.name.split('.').pop().toLowerCase();
+      if (ALLOWED.indexOf(ext) === -1) {
+        showError("This file type isn't supported. Please upload PDF, DOCX or TXT.");
+        clearFile();
+        return;
+      }
+
+      if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+        showError('This file is too large. The limit is ' + MAX_SIZE_MB + ' MB.');
+        clearFile();
+        return;
+      }
+
+      if (file.size === 0) {
+        showError("We couldn't find any readable text in this file.");
+        clearFile();
+        return;
+      }
+
+      selectedFile = file;
+      fileName.textContent = file.name;
+      fileMeta.textContent = ext.toUpperCase() + ' \u00B7 ' + formatSize(file.size);
+      fileBox.classList.add('show');
+      dropzone.style.display = 'none';
+      updateGenerateState();
+    }
+
+    function clearFile() {
+      selectedFile = null;
+      fileInput.value = '';
+      fileBox.classList.remove('show');
+      dropzone.style.display = '';
+      updateGenerateState();
+    }
+
+    fileRemove.addEventListener('click', clearFile);
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    // Paste box
+    pasteBox.addEventListener('input', function () {
+      charCount.textContent = pasteBox.value.length.toLocaleString() + ' characters';
+      updateGenerateState();
+    });
+
+    // Generate button state
+    function hasInput() {
+      if (mode === 'upload') return selectedFile !== null;
+      return pasteBox.value.trim().length > 0;
+    }
+
+    function updateGenerateState() {
+      generateBtn.disabled = !hasInput();
+    }
+
+    // Errors
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add('show');
+    }
+
+    function hideError() {
+      errorBox.classList.remove('show');
+    }
+
+    // Generate
+    generateBtn.addEventListener('click', function () {
+      if (!hasInput()) return;
+
+      hideError();
+      result.classList.remove('show');
+      savedMsg.classList.remove('show');
+      saveBtn.disabled = false;
+      generateBtn.disabled = true;
+      loading.classList.add('show');
+
+      var length = document.querySelector('input[name="length"]:checked').value;
+
+      var request = DEMO_MODE ? fakeSummarize() : realSummarize(length);
+
+      request
+        .then(function (data) {
+          showResult(data);
+        })
+        .catch(function (err) {
+          showError(err.message || 'Something went wrong while generating your summary. Please try again.');
+        })
+        .then(function () {
+          loading.classList.remove('show');
+          updateGenerateState();
+        });
+    });
+
+    // Real request. Your Flask route should accept this and return JSON like:
+    // { "title": "Set Theory", "summary": "<h3>Overview</h3><ul><li>...</li></ul>" }
+    function realSummarize(length) {
+      var formData = new FormData();
+      formData.append('length', length);
+
+      if (mode === 'upload') {
+        formData.append('file', selectedFile);
+      } else {
+        formData.append('text', pasteBox.value);
+      }
+
+      return fetch('/api/summarize', { method: 'POST', body: formData })
+        .then(function (res) {
+          if (!res.ok) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              throw new Error(body.error || 'Something went wrong while generating your summary. Please try again.');
+            });
+          }
+          return res.json();
+        });
+    }
+
+    // Fake response so you can see the layout before the backend exists
+    function fakeSummarize() {
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          resolve({
+            title: selectedFile ? selectedFile.name.replace(/\.[^.]+$/, '') : 'Pasted notes',
+            summary:
+              '<h3>Overview</h3>' +
+              '<p>This is a sample summary. Your real summary from the AI will appear here.</p>' +
+              '<h3>Key Points</h3>' +
+              '<ul>' +
+                '<li>The most important idea goes here.</li>' +
+                '<li>Another key point from the notes.</li>' +
+                '<li>A third point the student should remember.</li>' +
+              '</ul>' +
+              '<h3>Important Terms</h3>' +
+              '<ul>' +
+                '<li><strong>Term:</strong> its short meaning.</li>' +
+              '</ul>'
+          });
+        }, 1500);
+      });
+    }
+
+    function showResult(data) {
+      summaryBody.innerHTML = data.summary;
+      noteTitle.value = data.title || '';
+      lastSummaryText = summaryBody.innerText;
+      result.classList.add('show');
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Copy
+    copyBtn.addEventListener('click', function () {
+      var done = function () {
+        copyBtn.textContent = 'Copied';
+        setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summaryBody.innerText).then(done);
+      } else {
+        var temp = document.createElement('textarea');
+        temp.value = summaryBody.innerText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        done();
+      }
+    });
+
+    // Save
+    saveBtn.addEventListener('click', function () {
+      var title = noteTitle.value.trim() || 'Untitled note';
+      saveBtn.disabled = true;
+
+      var save = DEMO_MODE
+        ? Promise.resolve()
+        : fetch('/api/notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: title,
+              summary: summaryBody.innerHTML,
+              length: document.querySelector('input[name="length"]:checked').value
+            })
+          }).then(function (res) {
+            if (!res.ok) throw new Error('Could not save this note. Please try again.');
+          });
+
+      save
+        .then(function () {
+          savedMsg.classList.add('show');
+        })
+        .catch(function (err) {
+          saveBtn.disabled = false;
+          showError(err.message);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+  </script>
+
+</body>
+</html>

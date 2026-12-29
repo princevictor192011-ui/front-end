@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyBrief | Turn Long Notes Into Simple Study Material</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-light: #eff6ff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --bg: #ffffff;
+      --bg-soft: #f9fafb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--blue);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--blue);
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 80px 0 60px;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 640px;
+      margin: 0 auto 18px;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      border: 2px solid var(--blue);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--blue);
+    }
+
+    .btn-outline:hover { background: var(--blue-light); }
+
+    /* How it works */
+    .how {
+      background: var(--bg-soft);
+      padding: 56px 0;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .step {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .step-num {
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      border-radius: 50%;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-weight: 700;
+      margin: 0 auto 12px;
+    }
+
+    .step h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .step p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Recent notes */
+    .recent { padding: 56px 0 72px; }
+
+    .recent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .recent-head h2 { font-size: 1.5rem; font-weight: 700; }
+
+    .recent-head a {
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .note-list {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .note-row {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .note-row:last-child { border-bottom: none; }
+
+    .note-title { font-weight: 600; }
+    .note-subject, .note-date { color: var(--muted); font-size: 0.95rem; }
+
+    .note-view {
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+
+    .empty .btn { margin-top: 16px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Mobile */
+    @media (max-width: 720px) {
+      .menu-btn { display: block; }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        flex-direction: column;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-links.open { display: flex; }
+
+      .nav-links a {
+        display: block;
+        padding: 14px 20px;
+      }
+
+      .hero { padding: 48px 0 40px; }
+      .hero h1 { font-size: 2rem; }
+
+      .hero-buttons { flex-direction: column; }
+      .btn { width: 100%; text-align: center; }
+
+      .steps { grid-template-columns: 1fr; }
+
+      .note-row {
+        grid-template-columns: 1fr auto;
+        row-gap: 2px;
+      }
+
+      .note-subject { grid-column: 1; }
+      .note-date { grid-column: 1; }
+      .note-view { grid-column: 2; grid-row: 1 / span 3; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">StudyBrief</a>
+     
+        <li><a href="mynotes.html">My Notes</a></li>
+      </ul>
+    </div>
+  </header>                  
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>Turn Long Notes Into Simple Study Material</h1>
+      <p>Upload your notes or paste your text and get a clear summary in seconds.</p>
+      <div class="hero-buttons">
+        <a href="Selectfile.html?mode=upload" class="btn btn-primary">Upload Notes</a>
+
+<a href="Selectfile.html?mode=paste" class="btn btn-outline">Paste Text</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how">
+    <div class="container">
+      <h2 class="section-title">How it works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Add your notes</h3>
+          <p>Upload a PDF, Word file or text file, or paste your notes.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Get a summary</h3>
+          <p>Pick a length and get a clean, organized summary.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Save it</h3>
+          <p>Keep it in My Notes and come back to it any time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent notes -->
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <h2 style="margin: 0;">Recent notes</h2>
+    <a href="mynotes.html" style="color: #2563eb; text-decoration: none; font-weight: 700;">See all</a>
+</div>
+
+  <footer>
+    <div class="container">StudyBrief &copy; 2026</div>
+    
+  </footer>
+
+  <script>
+    // Mobile menu
+    var menuBtn = document.getElementById('menuBtn');
+    var navLinks = document.getElementById('navLinks');
+    menuBtn.addEventListener('click', function () {
+      navLinks.classList.toggle('open');
+    });
+
+    // Recent notes
+    // For now this is sample data so you can see the layout.
+    // Later, your Flask backend will send the last 3 saved notes from SQLite.
+    // To see the empty state, change this array to [].
+    var recentNotes = [
+      { id: 1, title: 'Set Theory', subject: 'CSC 203', date: 'Oct 5' },
+      { id: 2, title: 'Partial Derivatives', subject: 'Mathematics', date: 'Oct 4' },
+      { id: 3, title: 'SDLC', subject: 'Software Engineering', date: 'Oct 3' }
+    ];
+
+    var container = document.getElementById('recentNotes');
+
+    if (recentNotes.length === 0) {
+      container.innerHTML =
+        '<div class="empty">' +
+          '<p>No notes yet. Summarize your first one.</p>' +
+          '<a href="summarizer.html" class="btn btn-primary">Start Summarizing</a>' +
+        '</div>';
+    } else {
+      var rows = recentNotes.map(function (n) {
+        return '<div class="note-row">' +
+          '<span class="note-title">' + n.title + '</span>' +
+          '<span class="note-subject">' + n.subject + '</span>' +
+          '<span class="note-date">' + n.date + '</span>' +
+          '<a class="note-view" href="notes.html?id=' + n.id + '">View</a>' +
+        '</div>';
+      }).join('');
+      container.innerHTML = '<div class="note-list">' + rows + '</div>';
+    }
+  </script>
+
+</body>
+</html>

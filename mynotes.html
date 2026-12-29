@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Notes | Summarizer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, Arial, sans-serif;
+      background: #f6f8fc;
+      color: #172033;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e7eaf0;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6%;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    nav { display: flex; gap: 26px; align-items: center; }
+    nav a {
+      color: #596274;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    nav a:hover, nav a.active { color: #2563eb; }
+
+    .menu-btn {
+      display: none;
+      border: 0;
+      background: transparent;
+      font-size: 27px;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(1120px, 92%);
+      margin: 42px auto 70px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .top h1 { font-size: 32px; margin-bottom: 7px; }
+    .top p { color: #70798a; font-size: 15px; }
+
+    .new-note {
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .search {
+      flex: 1;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 14px 16px 14px 43px;
+      border: 1px solid #dfe4ec;
+      border-radius: 10px;
+      outline: none;
+      background: #fff;
+      font-size: 14px;
+    }
+
+    .search span {
+      position: absolute;
+      left: 15px;
+      top: 12px;
+      color: #8992a3;
+      font-size: 19px;
+    }
+
+    select {
+      border: 1px solid #dfe4ec;
+      border-radius: 10px;
+      padding: 0 14px;
+      background: #fff;
+      color: #4d5667;
+      outline: none;
+    }
+
+    .count {
+      margin-bottom: 13px;
+      color: #737d8e;
+      font-size: 13px;
+    }
+
+    .notes {
+      display: grid;
+      gap: 14px;
+    }
+
+    .note-card {
+      background: #fff;
+      border: 1px solid #e6eaf0;
+      border-radius: 13px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      transition: .2s;
+    }
+
+    .note-card:hover {
+      border-color: #cbd8f4;
+      box-shadow: 0 7px 24px rgba(28, 48, 90, .07);
+      transform: translateY(-1px);
+    }
+
+    .file-icon {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: #edf3ff;
+      color: #2563eb;
+      font-size: 23px;
+    }
+
+    .note-info { flex: 1; min-width: 0; }
+    .note-title {
+      font-size: 16px;
+      font-weight: 750;
+      margin-bottom: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 17px;
+      color: #7b8494;
+      font-size: 12px;
+    }
+
+    .preview {
+      color: #8a93a2;
+      font-size: 13px;
+      margin-top: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action {
+      border: 1px solid #e1e5ec;
+      background: #fff;
+      color: #566072;
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 12px;
+    }
+
+    .action:hover { background: #f5f7fa; }
+    .delete:hover { color: #dc2626; border-color: #fecaca; }
+
+    .empty {
+      text-align: center;
+      background: #fff;
+      border: 1px dashed #d6dce7;
+      border-radius: 14px;
+      padding: 55px 20px;
+      color: #788294;
+      display: none;
+    }
+
+    .empty .big { font-size: 42px; margin-bottom: 10px; }
+    .empty h2 { color: #30394a; font-size: 19px; margin-bottom: 6px; }
+
+    @media (max-width: 700px) {
+      header { height: 64px; padding: 0 5%; }
+      .menu-btn { display: block; }
+      nav {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        width: 100%;
+        background: #fff;
+        border-bottom: 1px solid #e7eaf0;
+        padding: 18px 5%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+      nav.open { display: flex; }
+
+      main { margin-top: 30px; }
+      .top { align-items: flex-start; flex-direction: column; }
+      .top h1 { font-size: 27px; }
+      .toolbar { flex-direction: column; }
+      select { height: 45px; }
+
+      .note-card {
+        align-items: flex-start;
+        position: relative;
+      }
+
+      .actions {
+        position: absolute;
+        right: 15px;
+        bottom: 15px;
+      }
+
+      .note-info { padding-right: 0; padding-bottom: 35px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a href="summarizer.html" class="brand">NoteSummarizer</a>
+
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+
+         <nav id="navLinks">
+    <a href="summarize.html">Home</a>
+    <a href="selectfile.html">Summarizer</a>
+    <a href="mynotes.html" class="active">My Notes</a>
+</nav>
+  </header>
+
+  <main>
+    <section class="top">
+      <div>
+        <h1>My Notes</h1>
+        <p>View and manage your recent summaries and saved documents.</p>
+      </div>
+      <a href="selectfile.html" class="new-note">+ New Summary</a>
+    </section>
+
+    <section class="toolbar">
+      <div class="search">
+        <span>⌕</span>
+        <input id="searchInput" type="search" placeholder="Search your notes...">
+      </div>
+
+      <select id="sortSelect" aria-label="Sort notes">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="name">Name A-Z</option>
+      </select>
+    </section>
+
+    <div class="count" id="count"></div>
+
+    <section class="notes" id="notesList"></section>
+
+    <section class="empty" id="emptyState">
+      <div class="big">📄</div>
+      <h2>No notes found</h2>
+      <p>Your saved summaries will appear here.</p>
+    </section>
+  </main>
+
+  <script>
+    const sampleNotes = [
+      {
+        id: 1,
+        title: "Introduction to Computer Science",
+        type: "PDF",
+        date: "October 5, 2026",
+        time: "2:14 PM",
+        modified: new Date("2026-10-05T14:14:00"),
+        preview: "A summary covering the basic concepts, history and applications of computer science."
+      },
+      {
+        id: 2,
+        title: "Discrete Mathematics - Sets",
+        type: "Pasted Text",
+        date: "October 4, 2026",
+        time: "8:42 PM",
+        modified: new Date("2026-10-04T20:42:00"),
+        preview: "Notes on sets, subsets, unions, intersections, complements and Venn diagrams."
+      },
+      {
+        id: 3,
+        title: "Software Development Life Cycle",
+        type: "DOCX",
+        date: "October 3, 2026",
+        time: "6:18 PM",
+        modified: new Date("2026-10-03T18:18:00"),
+        preview: "Overview of the stages involved in planning, developing, testing and maintaining software."
+      }
+    ];
+
+    const notesList = document.getElementById("notesList");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const count = document.getElementById("count");
+
+    function getNotes() {
+      const saved = localStorage.getItem("myNotes");
+      return saved ? JSON.parse(saved) : sampleNotes;
+    }
+
+    let notes = getNotes();
+
+    function renderNotes() {
+      const query = searchInput.value.toLowerCase().trim();
+
+      let filtered = notes.filter(note =>
+        note.title.toLowerCase().includes(query) ||
+        note.type.toLowerCase().includes(query) ||
+        note.preview.toLowerCase().includes(query)
+      );
+
+      if (sortSelect.value === "newest") {
+        filtered.sort((a, b) => new Date(b.modified) - new Date(a.modified));
+      } else if (sortSelect.value === "oldest") {
+        filtered.sort((a, b) => new Date(a.modified) - new Date(b.modified));
+      } else {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      notesList.innerHTML = "";
+      count.textContent = `${filtered.length} ${filtered.length === 1 ? "note" : "notes"}`;
+
+      if (!filtered.length) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      filtered.forEach(note => {
+        const card = document.createElement("article");
+        card.className = "note-card";
+
+        card.innerHTML = `
+          <div class="file-icon">📄</div>
+
+          <div class="note-info">
+            <div class="note-title">${escapeHTML(note.title)}</div>
+
+            <div class="meta">
+              <span>📁 ${escapeHTML(note.type)}</span>
+              <span>📅 ${escapeHTML(note.date)}</span>
+              <span>🕐 ${escapeHTML(note.time)}</span>
+            </div>
+
+            <div class="preview">${escapeHTML(note.preview)}</div>
+          </div>
+
+          <div class="actions">
+            <button class="action open" onclick="openNote(${note.id})">Open</button>
+            <button class="action delete" onclick="deleteNote(${note.id})">Delete</button>
+          </div>
+        `;
+
+        notesList.appendChild(card);
+      });
+    }
+
+    function escapeHTML(text) {
+      return String(text).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function openNote(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      // Replace this with your actual summary-view page later.
+      alert(
+        "Opening: " + note.title +
+        "\\n\\n" + note.preview
+      );
+    }
+
+    function deleteNote(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      if (confirm(`Delete "${note.title}"?`)) {
+        notes = notes.filter(n => n.id !== id);
+        localStorage.setItem("myNotes", JSON.stringify(notes));
+        renderNotes();
+      }
+    }
+
+    searchInput.addEventListener("input", renderNotes);
+    sortSelect.addEventListener("change", renderNotes);
+
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      document.getElementById("navLinks").classList.toggle("open");
+    });
+
+    renderNotes();
+ 
+ </script>
+</body>
+</html>
